@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dashboard - NEXUS Services</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f5;
+            color: #1a1a2e;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 25px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .dashboard-header h1 {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .dashboard-header p {
+            opacity: 0.85;
+            font-size: 14px;
+        }
+
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+
+        .metric-card:active {
+            transform: scale(0.97);
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .metric-label {
+            color: #888;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .metric-card.green .metric-value {
+            color: #2ecc71;
+        }
+        .metric-card.gold .metric-value {
+            color: #f39c12;
+        }
+        .metric-card.purple .metric-value {
+            color: #9b59b6;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 25px 0 15px 0;
+            color: #1a1a2e;
+        }
+
+        .card-white {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 15px;
+        }
+
+        .progress-item {
+            margin-bottom: 15px;
+        }
+
+        .progress-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .progress-bar {
+            background: #eee;
+            border-radius: 10px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 1s ease;
+            width: 0%;
+        }
+
+        .progress-fill.gold {
+            background: linear-gradient(90deg, #ffd700, #f39c12);
+        }
+
+        .activity-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-client {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .activity-service {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .activity-date {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .empty-activities {
+            text-align: center;
+            padding: 30px 20px;
+            color: #888;
+        }
+
+        .empty-activities .emoji {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 12px;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+            z-index: 100;
+            border-top: 1px solid #eee;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 5px 15px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: #888;
+            transition: color 0.2s;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-item .icon {
+            font-size: 24px;
+            margin-bottom: 2px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a2e;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            max-width: 90%;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 480px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .metric-value {
+                font-size: 24px;
+            }
+            .dashboard-header {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-header">
+        <div class="header-actions">
+            <div>
+                <h1>👋 Olá, João</h1>
+                <p>Aqui está o desempenho dos seus serviços</p>
+            </div>
+            <button class="btn-back" onclick="window.location.href='index.html'">← Voltar</button>
+        </div>
+    </div>
+
+    <div class="dashboard-grid" id="metricsContainer">
+        <div class="metric-card">
+            <div class="metric-value" id="visualizacoes">---</div>
+            <div class="metric-label">👁️ Visualizações</div>
+        </div>
+        <div class="metric-card green">
+            <div class="metric-value" id="solicitacoes">---</div>
+            <div class="metric-label">📩 Solicitações</div>
+        </div>
+        <div class="metric-card gold">
+            <div class="metric-value" id="avaliacao">---</div>
+            <div class="metric-label">⭐ Avaliação</div>
+        </div>
+        <div class="metric-card purple">
+            <div class="metric-value" id="clientes">---</div>
+            <div class="metric-label">👥 Clientes</div>
+        </div>
+    </div>
+
+    <h2 class="section-title">📈 Desempenho</h2>
+    <div class="card-white">
+        <div class="progress-item">
+            <div class="progress-label">
+                <span>Visualizações</span>
+                <span id="visLabel">0</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressVis" style="width: 0%;"></div>
+            </div>
+        </div>
+        <div class="progress-item">
+            <div class="progress-label">
+                <span>Solicitações</span>
+                <span id="solLabel">0</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill gold" id="progressSol" style="width: 0%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-title">📋 Últimas Solicitações</h2>
+    <div class="card-white" id="activitiesContainer">
+        <div class="empty-activities">
+            <div class="emoji">⏳</div>
+            <p>Carregando solicitações...</p>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item" onclick="window.location.href='index.html'">
+            <span class="icon">🏠</span>
+            <span>Início</span>
+        </button>
+        <button class="nav-item active" onclick="mostrarToast('📊 Você já está no Dashboard')">
+            <span class="icon">📊</span>
+            <span>Dashboard</span>
+        </button>
+        <button class="nav-item" onclick="window.location.href='planos.html'">
+            <span class="icon">💰</span>
+            <span>Planos</span>
+        </button>
+        <button class="nav-item" onclick="window.location.href='perfil.html'">
+            <span class="icon">👤</span>
+            <span>Perfil</span>
+        </button>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        var dashboardData = {
+            visualizacoes: 347,
+            solicitacoes: 28,
+            avaliacao: 4.9,
+            clientes: 21,
+            servicos_ativos: 5,
+            ultimas_solicitacoes: [
+                { cliente: "Ana Silva", servico: "Instalação elétrica", data: "14/08/2026" },
+                { cliente: "Carlos Santos", servico: "Manutenção preventiva", data: "13/08/2026" },
+                { cliente: "Mariana Oliveira", servico: "Troca de disjuntor", data: "12/08/2026" },
+                { cliente: "Roberto Lima", servico: "Instalação de iluminação", data: "10/08/2026" },
+                { cliente: "Fernanda Costa", servico: "Reparo de tomadas", data: "09/08/2026" }
+            ]
+        };
+
+        function carregarDashboard() {
+            var data = dashboardData;
+
+            document.getElementById('visualizacoes').textContent = data.visualizacoes;
+            document.getElementById('solicitacoes').textContent = data.solicitacoes;
+            document.getElementById('avaliacao').textContent = '⭐ ' + data.avaliacao.toFixed(1);
+            document.getElementById('clientes').textContent = data.clientes;
+
+            var maxVis = 500;
+            var maxSol = 50;
+            var pctVis = Math.min((data.visualizacoes / maxVis) * 100, 100);
+            var pctSol = Math.min((data.solicitacoes / maxSol) * 100, 100);
+
+            document.getElementById('visLabel').textContent = data.visualizacoes;
+            document.getElementById('solLabel').textContent = data.solicitacoes;
+
+            setTimeout(function() {
+                document.getElementById('progressVis').style.width = pctVis + '%';
+                document.getElementById('progressSol').style.width = pctSol + '%';
+            }, 300);
+
+            var container = document.getElementById('activitiesContainer');
+            if (data.ultimas_solicitacoes && data.ultimas_solicitacoes.length > 0) {
+                var html = '';
+                for (var i = 0; i < data.ultimas_solicitacoes.length; i++) {
+                    var item = data.ultimas_solicitacoes[i];
+                    html += `
+                        <div class="activity-item">
+                            <div>
+                                <div class="activity-client">${item.cliente}</div>
+                                <div class="activity-service">${item.servico}</div>
+                            </div>
+                            <div class="activity-date">${item.data}</div>
+                        </div>
+                    `;
+                }
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = `
+                    <div class="empty-activities">
+                        <div class="emoji">📭</div>
+                        <p>Nenhuma solicitação recente</p>
+                    </div>
+                `;
+            }
+        }
+
+        function mostrarToast(mensagem) {
+            var toast = document.getElementById('toast');
+            toast.textContent = mensagem;
+            toast.classList.add('show');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(function() {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(carregarDashboard, 500);
+        });
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(function() {
+                    console.log('✅ Service Worker registrado');
+                })
+                .catch(function() {
+                    console.log('⚠️ Service Worker não registrado');
+                });
+        }
+    </script>
+
+</body>
+</html>

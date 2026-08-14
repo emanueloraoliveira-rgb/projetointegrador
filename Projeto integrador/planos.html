@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Planos - NEXUS Services</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f5;
+            color: #1a1a2e;
+            padding: 20px 20px 100px;
+            min-height: 100vh;
+        }
+
+        .header-plans {
+            text-align: center;
+            padding: 20px 0 30px;
+        }
+
+        .header-plans h1 {
+            font-size: 28px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-plans p {
+            color: #888;
+            margin-top: 6px;
+            font-size: 15px;
+        }
+
+        .btn-back {
+            display: inline-block;
+            margin-bottom: 10px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-back:hover {
+            text-decoration: underline;
+        }
+
+        .plans-container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .plan-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 25px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .plan-card.pro {
+            border: 2px solid #ffd700;
+        }
+
+        .plan-card.business {
+            border: 2px solid #667eea;
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #ffd700;
+            color: #1a1a2e;
+            padding: 4px 20px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .plan-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .plan-price {
+            font-size: 36px;
+            font-weight: 700;
+            color: #667eea;
+            margin: 15px 0 5px 0;
+        }
+
+        .plan-price small {
+            font-size: 16px;
+            font-weight: 400;
+            color: #888;
+        }
+
+        .plan-price.free {
+            color: #2ecc71;
+        }
+
+        .plan-features {
+            list-style: none;
+            text-align: left;
+            margin: 20px 0;
+            padding: 0;
+        }
+
+        .plan-features li {
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+
+        .plan-features li:last-child {
+            border-bottom: none;
+        }
+
+        .plan-features .check {
+            color: #2ecc71;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .btn-plan {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-plan:active {
+            transform: scale(0.97);
+        }
+
+        .btn-plan.free {
+            background: #f0f0f0;
+            color: #1a1a2e;
+        }
+
+        .btn-plan.free:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-plan.pro-btn {
+            background: linear-gradient(135deg, #ffd700, #f39c12);
+            color: #1a1a2e;
+        }
+
+        .btn-plan.pro-btn:hover {
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.4);
+        }
+
+        .btn-plan.business-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-plan.business-btn:hover {
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 12px;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+            z-index: 100;
+            border-top: 1px solid #eee;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 5px 15px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: #888;
+            transition: color 0.2s;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-item .icon {
+            font-size: 24px;
+            margin-bottom: 2px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a2e;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            max-width: 90%;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .plans-container {
+                grid-template-columns: 1fr;
+            }
+            .plan-card {
+                padding: 25px 20px;
+            }
+            .plan-price {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="btn-back" onclick="window.location.href='index.html'">← Voltar para a página inicial</button>
+
+    <div class="header-plans">
+        <h1>💰 Escolha seu Plano</h1>
+        <p>Potencialize seu negócio com a NEXUS Services</p>
+    </div>
+
+    <div class="plans-container" id="plansContainer">
+        <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #888;">
+            <div style="text-align: center; padding: 20px;">
+                <div style="width: 40px; height: 40px; border: 4px solid #eee; border-top: 4px solid #667eea; border-radius: 50%; margin: 0 auto 15px; animation: spin 1s linear infinite;"></div>
+                <p>Carregando planos...</p>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-item" onclick="window.location.href='index.html'">
+            <span class="icon">🏠</span>
+            <span>Início</span>
+        </button>
+        <button class="nav-item" onclick="window.location.href='dashboard.html'">
+            <span class="icon">📊</span>
+            <span>Dashboard</span>
+        </button>
+        <button class="nav-item active" onclick="mostrarToast('💰 Você já está na página de planos')">
+            <span class="icon">💰</span>
+            <span>Planos</span>
+        </button>
+        <button class="nav-item" onclick="window.location.href='perfil.html'">
+            <span class="icon">👤</span>
+            <span>Perfil</span>
+        </button>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        var planosMock = [{
+            nome: "FREE",
+            preco: 0,
+            beneficios: [
+                "Perfil profissional",
+                "Cadastro de até 3 serviços",
+                "Visibilidade básica",
+                "Avaliações dos clientes"
+            ],
+            destaque: false
+        }, {
+            nome: "PRO",
+            preco: 29.90,
+            beneficios: [
+                "Perfil profissional completo",
+                "Serviços ilimitados",
+                "⭐ Destaque na busca",
+                "📊 Estatísticas detalhadas",
+                "Prioridade no atendimento",
+                "Selho verificado"
+            ],
+            destaque: true
+        }, {
+            nome: "BUSINESS",
+            preco: 79.90,
+            beneficios: [
+                "👥 5 usuários na conta",
+                "📊 Dashboard completo",
+                "📈 Relatórios avançados",
+                "➕ Cadastro de profissionais",
+                "⚡ Atendimento prioritário",
+                "🔌 API personalizada"
+            ],
+            destaque: true
+        }];
+
+        function carregarPlanos() {
+            var container = document.getElementById('plansContainer');
+            var html = '';
+
+            for (var i = 0; i < planosMock.length; i++) {
+                var plano = planosMock[i];
+                var isPopular = plano.nome === 'PRO';
+                var isFree = plano.preco === 0;
+                var priceClass = isFree ? 'free' : '';
+
+                var btnClass = 'free';
+                var btnText = 'Começar';
+
+                if (plano.nome === 'PRO') {
+                    btnClass = 'pro-btn';
+                    btnText = 'Assinar PRO ⭐';
+                } else if (plano.nome === 'BUSINESS') {
+                    btnClass = 'business-btn';
+                    btnText = 'Assinar Business';
+                }
+
+                var cardClass = '';
+                if (plano.nome === 'PRO') {
+                    cardClass = 'pro';
+                } else if (plano.nome === 'BUSINESS') {
+                    cardClass = 'business';
+                }
+
+                var popularBadge = isPopular ? '<div class="popular-badge">⭐ MAIS POPULAR</div>' : '';
+
+                var beneficiosHtml = '';
+                for (var j = 0; j < plano.beneficios.length; j++) {
+                    beneficiosHtml += '<li><span class="check">✓</span> ' + plano.beneficios[j] + '</li>';
+                }
+
+                var priceDisplay = isFree ? 'Grátis' : 'R$ ' + plano.preco.toFixed(2);
+                var priceSuffix = !isFree ? '<small>/mês</small>' : '';
+
+                html += `
+                    <div class="plan-card ${cardClass}">
+                        ${popularBadge}
+                        <div class="plan-name">${plano.nome}</div>
+                        <div class="plan-price ${priceClass}">
+                            ${priceDisplay} ${priceSuffix}
+                        </div>
+                        <ul class="plan-features">
+                            ${beneficiosHtml}
+                        </ul>
+                        <button class="btn-plan ${btnClass}" onclick="selecionarPlano('${plano.nome}', ${plano.preco})">
+                            ${btnText}
+                        </button>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function selecionarPlano(nome, preco) {
+            if (preco === 0) {
+                mostrarToast('✅ Plano FREE selecionado! Comece a usar agora mesmo.');
+            } else {
+                var mensagem = '📋 Você selecionou o plano ' + nome + ' por R$ ' + preco.toFixed(2) + '/mês.\n\n' +
+                    '💳 Simulação de pagamento:\n\n' +
+                    'Em um sistema real, você seria redirecionado para o checkout.\n\n' +
+                    'Deseja prosseguir com a simulação?';
+
+                if (confirm(mensagem)) {
+                    mostrarToast('✅ Assinatura do plano ' + nome + ' realizada com sucesso!');
+                }
+            }
+        }
+
+        function mostrarToast(mensagem) {
+            var toast = document.getElementById('toast');
+            toast.textContent = mensagem;
+            toast.classList.add('show');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(function() {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(carregarPlanos, 400);
+        });
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(function() {
+                    console.log('✅ Service Worker registrado');
+                })
+                .catch(function() {
+                    console.log('⚠️ Service Worker não registrado');
+                });
+        }
+    </script>
+
+</body>
+</html>

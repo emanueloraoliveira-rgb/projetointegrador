@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Perfil - NEXUS Services</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f5;
+            color: #1a1a2e;
+            padding: 20px 20px 100px;
+            min-height: 100vh;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 25px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 12px;
+            border: 3px solid white;
+        }
+
+        .profile-header h2 {
+            font-size: 22px;
+        }
+
+        .profile-header p {
+            opacity: 0.85;
+            font-size: 14px;
+        }
+
+        .btn-back {
+            display: inline-block;
+            margin-bottom: 10px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-back:hover {
+            text-decoration: underline;
+        }
+
+        .card-white {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 15px;
+        }
+
+        .card-white h3 {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #1a1a2e;
+        }
+
+        .profile-field {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .profile-field:last-child {
+            border-bottom: none;
+        }
+
+        .field-label {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .field-value {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .badge-status {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-status.pro {
+            background: #ffd700;
+            color: #1a1a2e;
+        }
+
+        .badge-status.free {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .btn-edit {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: #667eea;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-edit:hover {
+            background: #5a6fd6;
+        }
+
+        .btn-edit:active {
+            transform: scale(0.97);
+        }
+
+        .btn-logout {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e74c3c;
+            border-radius: 12px;
+            background: transparent;
+            color: #e74c3c;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-logout:hover {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-logout:active {
+            transform: scale(0.97);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 12px;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+            z-index: 100;
+            border-top: 1px solid #eee;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 5px 15px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: #888;
+            transition: color 0.2s;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-item .icon {
+            font-size: 24px;
+            margin-bottom: 2px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a2e;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            max-width: 90%;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 480px) {
+            .profile-header {
+                padding: 25px 20px;
+            }
+            .profile-avatar {
+                width: 60px;
+                height: 60px;
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="btn-back" onclick="window.location.href='index.html'">← Voltar para a página inicial</button>
+
+    <div class="profile-header">
+        <div class="profile-avatar">👨‍🔧</div>
+        <h2>João Eletricista</h2>
+        <p>📍 Curitiba • ⭐ 4.9</p>
+        <p style="margin-top:8px;">
+            <span class="badge-status pro">⭐ PRO</span>
+        </p>
+    </div>
+
+    <div class="card-white">
+        <h3>📋 Dados do Profissional</h3>
+        <div class="profile-field">
+            <span class="field-label">Nome</span>
+            <span class="field-value">João Silva</span>
+        </div>
+        <div class="profile-field">
+            <span class="field-label">Profissão</span>
+            <span class="field-value">Eletricista</span>
+        </div>
+        <div class="profile-field">
+            <span class="field-label">Cidade</span>
+            <span class="field-value">Curitiba - PR</span>
+        </div>
+        <div class="profile-field">
+            <span class="field-label">Telefone</span>
+            <span class="field-value">(41) 99999-1111</span>
+        </div>
+        <div class="profile-field">
+            <span class="field-label">E-mail</span>
+            <span class="field-value">joao@nexus.com</span>
+        </div>
+        <div class="profile-field">
+            <span class="field-label">Plano</span>
+            <span class="field-value"><span class="badge-status pro">⭐ PRO</span></span>
+        </div>
+        <div class="profile-field">
+            <span class="field-label">Membro desde</span>
+            <span class="field-value">Janeiro 2026</span>
+        </div>
+        <button class="btn-edit" onclick="mostrarToast('✏️ Área de edição de perfil em desenvolvimento')">✏️ Editar Perfil</button>
+    </div>
+
+    <div class="card-white">
+        <h3>📊 Resumo Rápido</h3>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; text-align:center;">
+            <div>
+                <div style="font-size:24px; font-weight:700; color:#667eea;">347</div>
+                <div style="font-size:12px; color:#888;">Visualizações</div>
+            </div>
+            <div>
+                <div style="font-size:24px; font-weight:700; color:#2ecc71;">28</div>
+                <div style="font-size:12px; color:#888;">Solicitações</div>
+            </div>
+            <div>
+                <div style="font-size:24px; font-weight:700; color:#f39c12;">21</div>
+                <div style="font-size:12px; color:#888;">Clientes</div>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-logout" onclick="confirmarLogout()">🚪 Sair da Conta</button>
+
+    <nav class="bottom-nav">
+        <button class="nav-item" onclick="window.location.href='index.html'">
+            <span class="icon">🏠</span>
+            <span>Início</span>
+        </button>
+        <button class="nav-item" onclick="window.location.href='dashboard.html'">
+            <span class="icon">📊</span>
+            <span>Dashboard</span>
+        </button>
+        <button class="nav-item" onclick="window.location.href='planos.html'">
+            <span class="icon">💰</span>
+            <span>Planos</span>
+        </button>
+        <button class="nav-item active" onclick="mostrarToast('👤 Você já está no seu perfil')">
+            <span class="icon">👤</span>
+            <span>Perfil</span>
+        </button>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        function mostrarToast(mensagem) {
+            var toast = document.getElementById('toast');
+            toast.textContent = mensagem;
+            toast.classList.add('show');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(function() {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+
+        function confirmarLogout() {
+            if (confirm('🚪 Tem certeza que deseja sair da sua conta?')) {
+                mostrarToast('👋 Você saiu da sua conta. Até logo!');
+                setTimeout(function() {
+                    window.location.href = 'index.html';
+                }, 1500);
+            }
+        }
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(function() {
+                    console.log('✅ Service Worker registrado');
+                })
+                .catch(function() {
+                    console.log('⚠️ Service Worker não registrado');
+                });
+        }
+    </script>
+
+</body>
+</html>
